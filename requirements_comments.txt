@@ -1,0 +1,99 @@
+# ── TRANSCRIPTION ──────────────────────────────
+  openai-whisper==20231117
+  # Whisper is OpenAI's open-source speech-to-text model.
+  # Runs 100% locally — no API key needed.
+  # It downloads the model weights on first run (~140MB for the 'base' model).
+
+  ffmpeg-python==0.2.0
+  # Whisper needs ffmpeg to decode audio files (mp3, wav, m4a etc.)
+  # This is the Python wrapper around the ffmpeg system tool.
+
+
+  # ── LLM + ORCHESTRATION ────────────────────────
+  langchain==0.2.16
+  # The orchestration framework — connects LLMs, prompts, memory, and tools together.
+  # We use it to build the summarization chain and the RAG Q&A chain.
+
+  langchain-groq==0.1.9
+  # LangChain's integration with Groq API (free LLM provider).
+  # Groq runs Llama 3 70B — same quality as GPT-3.5, completely free.
+
+  langchain-openai==0.1.23
+  # LangChain's integration with OpenAI-compatible APIs.
+  # Used for the Azure OpenAI enterprise version.
+
+  langchain-community==0.2.16
+  # Extra LangChain integrations — includes the ChromaDB vector store connector.
+
+
+  # ── VECTOR DATABASE ─────────────────────────────
+  chromadb==0.5.5
+  # ChromaDB stores meeting transcripts as vector embeddings.
+  # This is what powers the RAG pipeline — "search by meaning, not keywords".
+
+
+  # ── EMBEDDINGS ──────────────────────────────────
+  sentence-transformers==3.0.1
+  # Converts text into vector embeddings locally — no API cost.
+  # We use 'all-MiniLM-L6-v2' model which is fast, small, and good quality.
+
+
+  # ── BACKEND ─────────────────────────────────────
+  fastapi==0.112.0
+  # The web framework for our API server.
+  # FastAPI is fast, has automatic docs at /docs, and handles async well.
+
+  uvicorn==0.30.6
+  # The server that runs FastAPI. Think of FastAPI as the app, uvicorn as the engine.
+
+  python-multipart==0.0.9
+  # Required for FastAPI to accept file uploads (audio files).
+
+
+  # ── FRONTEND ────────────────────────────────────
+  streamlit==1.37.1
+  # Turns Python scripts into interactive web UIs with no HTML/CSS/JS.
+  # Perfect for ML/AI demos and internal tools.
+
+
+  # ── EMAIL ───────────────────────────────────────
+  requests==2.32.3
+  # Used to make HTTP calls to Microsoft Graph API (Outlook email).
+  # Gmail SMTP uses Python's built-in smtplib — no extra package needed.
+
+
+  # ── UTILITIES ───────────────────────────────────
+  python-dotenv==1.0.1
+  # Reads the .env file and loads credentials as environment variables.
+
+  pydantic==2.8.2
+  # Data validation — makes sure API inputs and outputs have the right shape.
+
+  pydantic-settings==2.4.0
+  # Extends pydantic to read settings from environment variables.
+  # Used in src/config.py to load all our credentials cleanly.
+
+
+  # ── AZURE OPENAI (enterprise version) ───────────
+  openai==1.40.8
+  # The official OpenAI Python SDK — also works with Azure OpenAI endpoints.
+  # Same package, different base URL in config.
+
+
+  #Key Decisions:
+  #- GROQ_MODEL changed from llama-3.1-70b-versatile (decommissioned) to llama-3.3-70b-versatile
+  #- requirements.txt uses >= instead of == for Python 3.13 compatibility
+  #- Groq Whisper API used instead of local Whisper (avoids pkg-config/ffmpeg build issues on Python 3.13)
+  #- Gmail App Password configured and tested — email confirmed working
+
+
+  '''
+What each part does:
+  
+  - ffmpeg — Whisper needs it to decode audio formats (mp3, m4a, etc.) before transcribing
+  - context: .. — build context is the project root (one level up from docker/), so COPY . . gets all your source files
+  - volumes: ..:/app — mounts your local code into the container, so code changes take effect without rebuilding the image
+  - API_URL=http://api:8000 — inside Docker, containers talk to each other by service name, not localhost. The frontend container reaches the API at http://api:8000
+  - depends_on: api — Docker starts the api container before frontend
+  - os.getenv("API_URL", "http://localhost:8000") — falls back to localhost when running outside Docker (your current dev setup stays working)
+'''

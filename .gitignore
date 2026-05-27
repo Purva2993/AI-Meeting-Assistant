@@ -1,0 +1,15 @@
+# Never commit real credentials
+.env
+# Python cache
+__pycache__/ 
+*.py[cod]
+.venv/
+venv/
+# ChromaDB data
+data/chroma_db/
+# Audio files (too large for git)
+data/sample_meetings/*.mp3
+data/sample_meetings/*.wav
+data/sample_meetings/*.m4a
+# OS
+.DS_Store
